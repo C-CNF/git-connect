@@ -6175,8 +6175,13 @@ if [ -n "$CLI_COMMAND" ]; then
     case "$CLI_COMMAND" in
         push)
             log_action "CLI_PUSH" "$CLI_ARG"
-            if ! selective_stage; then exit 1; fi
-            if ! git rev-parse HEAD >/dev/null 2>&1; then
+            if ! selective_stage; then
+                if ! git rev-parse HEAD >/dev/null 2>&1; then
+                    msg_error "Nothing to stage or push."
+                    exit 1
+                fi
+                msg_info "Pushing existing commits..."
+            elif ! git rev-parse HEAD >/dev/null 2>&1; then
                 COMMIT_MSG="${CLI_ARG:-}"
                 if [ -z "$COMMIT_MSG" ]; then prompt_commit_message; fi
                 run_git commit -m "$COMMIT_MSG"
@@ -6455,9 +6460,13 @@ case $ACTION in
     1)
         # Normal push with selective staging
         log_action "PUSH" "normal"
-        if ! selective_stage; then exit 0; fi
-
-        if ! git rev-parse HEAD >/dev/null 2>&1; then
+        if ! selective_stage; then
+            if ! git rev-parse HEAD >/dev/null 2>&1; then
+                msg_error "Nothing to stage or push."
+                exit 0
+            fi
+            msg_info "Pushing existing commits..."
+        elif ! git rev-parse HEAD >/dev/null 2>&1; then
             msg_info "Creating first commit..."
             prompt_commit_message
             run_git commit -m "$COMMIT_MSG"
